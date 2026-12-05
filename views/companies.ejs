@@ -1,0 +1,53 @@
+<%- include('partials/header', { title: 'Компаниялар', active: 'companies' }) %>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-x p-4">
+            <h4 class="fw-bold mb-3" style="color:#6f42c1">🏢 Компания тіркеу</h4>
+            <form method="POST" action="/companies">
+                <div class="mb-2"><label class="form-label">Компания атауы *</label><input name="name" class="form-control" required placeholder="Astana Tech"></div>
+                <div class="mb-2"><label class="form-label">Сипаттама *</label><textarea name="description" class="form-control" rows="2" required placeholder="Компания бағыты..."></textarea></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-6"><label class="form-label">Сала</label><input name="industry" class="form-control" placeholder="IT"></div>
+                    <div class="col-6"><label class="form-label">Қала</label><input name="city" class="form-control" placeholder="Астана"></div>
+                </div>
+                <div class="mb-3"><label class="form-label">Сайт</label><input name="website" class="form-control" placeholder="https://company.kz"></div>
+                <hr>
+                <div class="text-muted small mb-2">Жауапты тұлға (жұмыс беруші)</div>
+                <div class="mb-2"><input name="ownerName" class="form-control" required placeholder="Аты-жөні *"></div>
+                <div class="row g-2 mb-3">
+                    <div class="col-7"><input type="email" name="ownerEmail" class="form-control" required placeholder="Email *"></div>
+                    <div class="col-5"><input name="ownerPhone" class="form-control" placeholder="Телефон"></div>
+                </div>
+                <button class="btn btn-purple w-100 py-2">Тіркеуді аяқтау ➔</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <h4 class="fw-bold mb-3">Тіркелген компаниялар <span class="badge bg-primary"><%= companies.length %></span></h4>
+        <% if (companies.length === 0) { %><p class="text-muted">Әзірге компаниялар жоқ.</p><% } %>
+        <% companies.forEach(c => { %>
+            <div class="card-x p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-1"><%= c.name %> <% if (c.industry) { %><span class="badge bg-primary-subtle text-primary"><%= c.industry %></span><% } %></h5>
+                        <div class="text-muted"><%= c.description %></div>
+                        <div class="small text-muted mt-1">📍 <%= c.city || '—' %> · 👤 <%= c.ownerName %>
+                            <% if (c.website) { %> · 🌐 <a href="<%= c.website %>" target="_blank" rel="noopener"><%= c.website %></a><% } %></div>
+                    </div>
+                    <span class="badge bg-secondary">ID: <%= c.id %></span>
+                </div>
+                <div class="d-flex gap-2 mt-3">
+                    <a href="/vacancies?companyId=<%= c.id %>" class="btn btn-sm btn-outline-primary">💼 Вакансиялар (<%= c.vacancyCount %>)</a>
+                    <a href="/vacancies/new?companyId=<%= c.id %>" class="btn btn-sm btn-outline-success">+ Вакансия</a>
+                    <form method="POST" action="/companies/<%= c.id %>/delete" class="ms-auto" onsubmit="return confirm('Компанияны және оның вакансияларын өшіру керек пе?')">
+                        <button class="btn btn-sm btn-outline-danger">🗑️</button>
+                    </form>
+                </div>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

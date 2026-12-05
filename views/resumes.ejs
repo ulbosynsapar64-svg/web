@@ -1,0 +1,53 @@
+<%- include('partials/header', { title: 'Резюме', active: 'resumes' }) %>
+
+<div class="row g-4">
+    <div class="col-lg-5">
+        <div class="card-x p-4">
+            <h4 class="fw-bold mb-3" style="color:#6f42c1">📄 Резюме орналастыру</h4>
+            <form method="POST" action="/resumes">
+                <div class="mb-2"><label class="form-label">Аты-жөніңіз *</label><input name="fullName" class="form-control" required placeholder="Эльмира Тұрарбек"></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-7"><label class="form-label">Email *</label><input type="email" name="email" class="form-control" required placeholder="you@mail.kz"></div>
+                    <div class="col-5"><label class="form-label">Телефон</label><input name="phone" class="form-control" placeholder="+7 700 000 00 00"></div>
+                </div>
+                <hr>
+                <div class="mb-2"><label class="form-label">Қалаған лауазым *</label><input name="position" class="form-control" required placeholder="Junior Backend Developer"></div>
+                <div class="mb-2"><label class="form-label">Дағдылар (үтірмен) *</label><input name="skills" class="form-control" required placeholder="Node.js, Express, SQL"></div>
+                <div class="row g-2 mb-2">
+                    <div class="col-4"><label class="form-label">Тәжірибе (жыл) *</label><input type="number" name="experienceYears" class="form-control" required min="0" value="0"></div>
+                    <div class="col-4"><label class="form-label">Күтілетін ₸</label><input type="number" name="expectedSalary" class="form-control" placeholder="400000"></div>
+                    <div class="col-4"><label class="form-label">Қала</label><input name="city" class="form-control" placeholder="Алматы"></div>
+                </div>
+                <div class="mb-2"><label class="form-label">Білімі</label><input name="education" class="form-control" placeholder="Информатика, бакалавр"></div>
+                <div class="mb-3"><label class="form-label">Өзіңіз туралы</label><textarea name="about" class="form-control" rows="2"></textarea></div>
+                <button class="btn btn-purple w-100 py-2">Резюмені сақтау</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <h4 class="fw-bold mb-3">Резюме тізімі <span class="badge bg-primary"><%= resumes.length %></span></h4>
+        <% if (resumes.length === 0) { %><p class="text-muted">Әзірге резюме жоқ.</p><% } %>
+        <% resumes.forEach(r => { %>
+            <div class="card-x p-3 mb-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <div>
+                        <h5 class="fw-bold mb-0"><%= r.position %></h5>
+                        <div class="text-muted small">👤 <%= r.ownerName %> · ✉️ <%= r.ownerEmail %> · 📍 <%= r.city || '—' %></div>
+                    </div>
+                    <span class="badge bg-secondary">ID: <%= r.id %></span>
+                </div>
+                <div class="mt-2">
+                    <% r.skills.split(',').forEach(s => { %><span class="badge bg-light text-dark border me-1"><%= s.trim() %></span><% }) %>
+                </div>
+                <div class="small text-muted mt-2">💼 Тәжірибе: <%= r.experienceYears %> жыл · 💰 Күтілетін жалақы: <%= fmt(r.expectedSalary) %> ₸ · 🎓 <%= r.education || '—' %></div>
+                <% if (r.about) { %><div class="small mt-1"><%= r.about %></div><% } %>
+                <form method="POST" action="/resumes/<%= r.id %>/delete" class="mt-2" onsubmit="return confirm('Резюмені өшіру керек пе?')">
+                    <button class="btn btn-sm btn-outline-danger">🗑️ Өшіру</button>
+                </form>
+            </div>
+        <% }) %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,21 @@
+<%- include('partials/header', { title: 'Қате ' + status, active: '' }) %>
+
+<div class="mx-auto" style="max-width: 640px;">
+    <div class="card-x p-4 text-center">
+        <h1 class="display-3 fw-bold text-danger"><%= status %></h1>
+        <p class="lead"><%= message %></p>
+        <% if (details && details.length) { %>
+            <ul class="list-group text-start mb-3">
+                <% details.forEach(d => { %>
+                    <li class="list-group-item"><b><%= d.field %></b>: <%= d.message %></li>
+                <% }) %>
+            </ul>
+        <% } %>
+        <div class="d-flex gap-2 justify-content-center">
+            <a href="javascript:history.back()" class="btn btn-purple">⬅ Артқа қайту</a>
+            <a href="/" class="btn btn-outline-secondary">Басты бет</a>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

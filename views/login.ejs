@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Кіру — JobSpace</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif; color: #1f2340;
+               background: linear-gradient(135deg, #6b46c1 0%, #3b6fe0 100%); min-height: 100vh; padding: 40px 16px; }
+        .brand { text-align: center; color: #fff; font-size: 2.2rem; font-weight: 800; margin-bottom: 6px; }
+        .tagline { text-align: center; color: #e4e6ff; margin-bottom: 26px; }
+        .card { background: #fff; border-radius: 20px; box-shadow: 0 12px 40px rgba(30, 20, 90, .25); padding: 30px; max-width: 620px; margin: 0 auto; }
+        .wide { max-width: 1100px; margin-top: 36px; }
+        .tabs { display: grid; grid-template-columns: 1fr 1fr; background: #f1effa; border-radius: 12px; padding: 5px; margin-bottom: 24px; }
+        .tabs button { border: 0; background: transparent; padding: 11px; border-radius: 9px; font: inherit; font-weight: 700; color: #6b7090; cursor: pointer; }
+        .tabs button.on { background: #fff; color: #6b46c1; box-shadow: 0 1px 6px rgba(70, 50, 140, .15); }
+        .pane[hidden] { display: none; }
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-weight: 600; margin-bottom: 6px; font-size: .95rem; }
+        .field input, .field textarea { width: 100%; padding: 12px 14px; border: 1px solid #d9dcec; border-radius: 10px; font: inherit; }
+        .field input:focus, .field textarea:focus { outline: none; border-color: #6b46c1; box-shadow: 0 0 0 3px rgba(107, 70, 193, .15); }
+        .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; }
+        .roles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+        .role input { display: none; }
+        .role .box { border: 2px solid #e3e5f1; border-radius: 14px; padding: 14px; cursor: pointer; height: 100%; }
+        .role .box b { display: block; margin-bottom: 4px; }
+        .role .box span { color: #6b7090; font-size: .85rem; }
+        .role input:checked + .box { border-color: #6b46c1; background: #f1ecff; }
+        .company { padding: 16px; border: 1px dashed #bfb2ea; border-radius: 14px; background: #faf8ff; margin-bottom: 16px; }
+        .company[hidden] { display: none; }
+        .btn { width: 100%; background: #6b46c1; color: #fff; border: 0; border-radius: 10px; padding: 13px; font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+        .btn:hover { background: #5a37ac; }
+        .ok { background: #dcf5e4; color: #1b6b3c; border-radius: 12px; padding: 13px 16px; margin-bottom: 18px; font-weight: 600; }
+        .err { background: #fde3e3; color: #a12626; border-radius: 12px; padding: 13px 16px; margin-bottom: 18px; }
+        .err ul { margin: 6px 0 0; padding-left: 20px; }
+        .head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+        .head h2 { margin: 0; font-size: 1.3rem; }
+        .pill { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 700; background: #eceef7; color: #4b5078; }
+        .pill.emp { background: #e0e9ff; color: #2f55d4; }
+        .pill.job { background: #dcf5e4; color: #1b6b3c; }
+        .tablewrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 11px 14px; background: #f4f2fc; font-size: .9rem; white-space: nowrap; }
+        td { padding: 11px 14px; border-top: 1px solid #eceef7; }
+        tr.new td { background: #eafaf0; }
+        @media (max-width: 640px) { .grid2, .roles { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="brand">✨ JobSpace</div>
+    <div class="tagline">Жұмыс берушілер мен үздік мамандарды жылдам байланыстыратын платформа</div>
+
+    <div class="card">
+        <div class="tabs">
+            <button type="button" id="tabLogin" class="<%= tab === 'login' ? 'on' : '' %>">Кіру</button>
+            <button type="button" id="tabRegister" class="<%= tab === 'register' ? 'on' : '' %>">Тіркелу</button>
+        </div>
+
+        <% if (notice) { %><div class="ok">✅ <%= notice %></div><% } %>
+        <% if (errors.length) { %>
+            <div class="err">
+                <ul><% errors.forEach(function (m) { %><li><%= m %></li><% }) %></ul>
+            </div>
+        <% } %>
+
+        <!-- ===== Кіру ===== -->
+        <form class="pane" id="paneLogin" method="post" action="/login" novalidate <%= tab === 'login' ? '' : 'hidden' %>>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" name="email" autocomplete="username" value="<%= tab === 'login' ? (values.email || '') : '' %>" required>
+            </div>
+            <div class="field">
+                <label>Пароль</label>
+                <input type="password" name="password" autocomplete="current-password" required>
+            </div>
+            <button class="btn" type="submit">Кіру</button>
+        </form>
+
+        <!-- ===== Тіркелу ===== -->
+        <form class="pane" id="paneRegister" method="post" action="/register" novalidate <%= tab === 'register' ? '' : 'hidden' %>>
+            <div class="roles">
+                <label class="role">
+                    <input type="radio" name="role" value="jobseeker" <%= (values.role || 'jobseeker') === 'jobseeker' ? 'checked' : '' %>>
+                    <div class="box"><b>🙋 Клиент</b><span>Жұмыс іздеймін: резюме жасаймын, өтініш жіберемін</span></div>
+                </label>
+                <label class="role">
+                    <input type="radio" name="role" value="employer" <%= values.role === 'employer' ? 'checked' : '' %>>
+                    <div class="box"><b>🏢 Компания</b><span>Қызметкер іздеймін: вакансия жариялаймын</span></div>
+                </label>
+            </div>
+
+            <div class="grid2">
+                <div class="field"><label>Аты-жөні *</label><input name="name" maxlength="100" value="<%= tab === 'register' ? (values.name || '') : '' %>"></div>
+                <div class="field"><label>Email *</label><input type="email" name="email" autocomplete="username" value="<%= tab === 'register' ? (values.email || '') : '' %>"></div>
+                <div class="field"><label>Телефон</label><input name="phone" maxlength="20" placeholder="+7 7__ ___ __ __" value="<%= values.phone || '' %>"></div>
+                <div class="field"><label>Қала</label><input name="city" maxlength="60" value="<%= values.city || '' %>"></div>
+                <div class="field"><label>Пароль * (кемінде 6 таңба)</label><input type="password" name="password" autocomplete="new-password"></div>
+                <div class="field"><label>Парольді қайталаңыз *</label><input type="password" name="password2" autocomplete="new-password"></div>
+            </div>
+
+            <div class="company" id="company" hidden>
+                <b>🏢 Компания туралы</b>
+                <div class="grid2" style="margin-top: 12px;">
+                    <div class="field"><label>Компания атауы *</label><input name="companyName" maxlength="100" value="<%= values.companyName || '' %>"></div>
+                    <div class="field"><label>Сала</label><input name="industry" maxlength="60" placeholder="IT, Fintech, ..." value="<%= values.industry || '' %>"></div>
+                </div>
+                <div class="field"><label>Сипаттамасы *</label><textarea name="companyDescription" rows="3" maxlength="1000"><%= values.companyDescription || '' %></textarea></div>
+                <div class="field" style="margin-bottom: 0;"><label>Сайт</label><input name="website" placeholder="https://company.kz" value="<%= values.website || '' %>"></div>
+            </div>
+
+            <button class="btn" type="submit">Тіркелу</button>
+        </form>
+    </div>
+
+    <!-- ===== Архив ===== -->
+    <div class="card wide">
+        <div class="head">
+            <h2>🗂️ Тіркелген аккаунттар архиві</h2>
+            <div>
+                <span class="pill">Барлығы: <%= counts.total %></span>
+                <span class="pill emp">Компания: <%= counts.employers %></span>
+                <span class="pill job">Клиент: <%= counts.jobseekers %></span>
+            </div>
+        </div>
+        <div class="tablewrap">
+            <table>
+                <thead>
+                <tr><th>#</th><th>Аты-жөні</th><th>Email</th><th>Рөлі</th><th>Компания</th><th>Қала</th><th>Тіркелген күні</th></tr>
+                </thead>
+                <tbody>
+                <% accounts.forEach(function (a) { %>
+                    <tr class="<%= a.id === okId ? 'new' : '' %>">
+                        <td><%= a.id %></td>
+                        <td><%= a.name %></td>
+                        <td><%= a.email %></td>
+                        <td>
+                            <% if (a.role === 'employer') { %><span class="pill emp">Компания</span><% } else { %><span class="pill job">Клиент</span><% } %>
+                        </td>
+                        <td><%= a.companyName || '—' %></td>
+                        <td><%= a.city || '—' %></td>
+                        <td style="white-space: nowrap;"><%= a.createdAt %></td>
+                    </tr>
+                <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        var tabLogin = document.getElementById('tabLogin');
+        var tabRegister = document.getElementById('tabRegister');
+        var paneLogin = document.getElementById('paneLogin');
+        var paneRegister = document.getElementById('paneRegister');
+        function show(which) {
+            var login = which === 'login';
+            paneLogin.hidden = !login;
+            paneRegister.hidden = login;
+            tabLogin.classList.toggle('on', login);
+            tabRegister.classList.toggle('on', !login);
+        }
+        tabLogin.addEventListener('click', function () { show('login'); });
+        tabRegister.addEventListener('click', function () { show('register'); });
+
+        var company = document.getElementById('company');
+        function syncRole() {
+            company.hidden = document.querySelector('#paneRegister input[name="role"]:checked').value !== 'employer';
+        }
+        document.querySelectorAll('#paneRegister input[name="role"]').forEach(function (r) {
+            r.addEventListener('change', syncRole);
+        });
+        syncRole();
+    </script>
+</body>
+</html>

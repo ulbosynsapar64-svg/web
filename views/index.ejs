@@ -1,0 +1,35 @@
+<%- include('partials/header', { title: 'Басты бет', active: 'home' }) %>
+
+<div class="hero rounded-4 p-4 p-md-5 text-white mb-4">
+    <h1 class="display-5 fw-bold">Өзіңізге лайықты жұмысты оңай табыңыз</h1>
+    <p class="lead mb-4">Жұмыс берушілер мен үздік мамандарды жылдам байланыстыратын платформа.</p>
+    <form action="/vacancies" method="GET" class="row g-2 bg-white rounded-4 p-2 shadow">
+        <div class="col-md-5"><input name="q" class="form-control border-0" placeholder="🔍 Лауазым немесе кілт сөз"></div>
+        <div class="col-md-4"><input name="city" class="form-control border-0" placeholder="📍 Қала"></div>
+        <div class="col-md-3 d-grid"><button class="btn btn-purple">Іздеу</button></div>
+    </form>
+</div>
+
+<div class="row g-3 mb-4 text-center">
+    <div class="col-6 col-md-3"><div class="card-x p-3"><div class="stat"><%= stats.vacancies %></div><div class="text-muted">Вакансия</div></div></div>
+    <div class="col-6 col-md-3"><div class="card-x p-3"><div class="stat"><%= stats.companies %></div><div class="text-muted">Компания</div></div></div>
+    <div class="col-6 col-md-3"><div class="card-x p-3"><div class="stat"><%= stats.resumes %></div><div class="text-muted">Резюме</div></div></div>
+    <div class="col-6 col-md-3"><div class="card-x p-3"><div class="stat"><%= stats.applications %></div><div class="text-muted">Өтініш</div></div></div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">🔥 Соңғы вакансиялар</h4>
+    <a href="/vacancies" class="fw-semibold text-decoration-none">Барлығын көру →</a>
+</div>
+<div class="row g-3 mb-5">
+    <% latest.forEach(v => { %><%- include('partials/vacancy_card', { v: v }) %><% }) %>
+</div>
+
+<h4 class="fw-bold mb-3 text-center">Қалай жұмыс істейді?</h4>
+<div class="row g-3 text-center">
+    <div class="col-md-3"><div class="card-x p-3 h-100"><div class="fs-1">🏢</div><b>1. Компания тіркеңіз</b><div class="text-muted small">Жұмыс беруші ретінде компания ашыңыз</div></div></div>
+    <div class="col-md-3"><div class="card-x p-3 h-100"><div class="fs-1">📢</div><b>2. Вакансия жариялаңыз</b><div class="text-muted small">Лауазым, жалақы, талаптарды көрсетіңіз</div></div></div>
+    <div class="col-md-3"><div class="card-x p-3 h-100"><div class="fs-1">📄</div><b>3. Резюме қалдырыңыз</b><div class="text-muted small">Дағдыңыз бен тәжірибеңізді жазыңыз</div></div></div>
+    <div class="col-md-3"><div class="card-x p-3 h-100"><div class="fs-1">✅</div><b>4. Өтініш жіберіңіз</b><div class="text-muted small">Статусын бақылап отырыңыз</div></div></div>
+</div>
+<%- include('partials/footer') %>

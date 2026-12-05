@@ -1,0 +1,80 @@
+<%- include('partials/header', { title: v.title, active: 'vacancies' }) %>
+
+<a href="/vacancies" class="text-decoration-none">← Барлық вакансиялар</a>
+
+<div class="row g-4 mt-1">
+    <div class="col-lg-8">
+        <div class="card-x p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                    <span class="badge bg-primary-subtle text-primary"><%= TYPE_LABEL[v.employmentType] %></span>
+                    <span class="badge <%= v.status === 'open' ? 'bg-success' : 'bg-secondary' %>"><%= v.status === 'open' ? 'Ашық' : 'Жабық' %></span>
+                    <% if (v.category) { %><span class="badge bg-light text-dark border"><%= v.category %></span><% } %>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/vacancies/<%= v.id %>/edit" class="btn btn-sm btn-outline-primary">✏️ Өңдеу</a>
+                    <form method="POST" action="/vacancies/<%= v.id %>/delete" onsubmit="return confirm('Вакансияны өшіруге сенімдісіз бе?')">
+                        <button class="btn btn-sm btn-outline-danger">🗑️ Өшіру</button>
+                    </form>
+                </div>
+            </div>
+            <h2 class="fw-bold mt-3"><%= v.title %></h2>
+            <div class="text-muted mb-3">🏢 <a href="/vacancies?companyId=<%= v.companyId %>" class="text-decoration-none"><%= v.companyName %></a> · 📍 <%= v.city || '—' %></div>
+            <div class="row text-center g-2 mb-3">
+                <div class="col-6"><div class="bg-light rounded-3 p-2"><div class="text-muted small">Жалақы</div><b class="text-success"><%= fmt(v.salary) %> ₸</b></div></div>
+                <div class="col-6"><div class="bg-light rounded-3 p-2"><div class="text-muted small">Қажетті тәжірибе</div><b><%= v.experienceRequired %> жыл</b></div></div>
+            </div>
+            <h6 class="fw-bold">Сипаттама</h6>
+            <p style="white-space: pre-line"><%= v.description || 'Сипаттама көрсетілмеген.' %></p>
+            <div class="text-muted small">Жарияланған күні: <%= v.createdAt %></div>
+        </div>
+
+        <div class="card-x p-4">
+            <h5 class="fw-bold mb-3">📋 Түскен өтініштер <span class="badge bg-primary"><%= applications.length %></span></h5>
+            <% if (applications.length === 0) { %><p class="text-muted mb-0">Әзірге өтініштер жоқ.</p><% } %>
+            <% applications.forEach(a => { %>
+                <div class="border rounded-3 p-3 mb-2">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div>
+                            <b><%= a.applicantName %></b> <span class="text-muted small">· <%= a.applicantEmail %></span><br>
+                            <span class="text-muted small"><%= a.position %> · тәжірибе: <%= a.experienceYears %> жыл</span>
+                        </div>
+                        <span class="badge bg-<%= STATUS_CLASS[a.status] %> align-self-start"><%= a.status %></span>
+                    </div>
+                    <% if (a.coverLetter) { %><div class="small mt-2 fst-italic">“<%= a.coverLetter %>”</div><% } %>
+                    <div class="mt-2"><%- include('partials/status_form', { a: a, back: '/vacancies/' + v.id }) %></div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card-x p-4">
+            <h5 class="fw-bold mb-3" style="color:#6f42c1">📩 Өтініш жіберу</h5>
+            <% if (v.status !== 'open') { %>
+                <div class="alert alert-secondary mb-0">Бұл вакансия жабық.</div>
+            <% } else if (resumes.length === 0) { %>
+                <p class="text-muted">Өтініш жіберу үшін алдымен резюме жасаңыз.</p>
+                <a href="/resumes" class="btn btn-purple w-100">Резюме жасау</a>
+            <% } else { %>
+                <form method="POST" action="/applications">
+                    <input type="hidden" name="vacancyId" value="<%= v.id %>">
+                    <div class="mb-3">
+                        <label class="form-label">Резюмені таңдаңыз</label>
+                        <select name="resumeId" class="form-select" required>
+                            <% resumes.forEach(r => { %><option value="<%= r.id %>"><%= r.name %> — <%= r.position %></option><% }) %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Ілеспе хат</label>
+                        <textarea name="coverLetter" class="form-control" rows="4" placeholder="Неге осы вакансияға сәйкессіз?"></textarea>
+                    </div>
+                    <button class="btn btn-success w-100 fw-bold">Өтініш жіберу</button>
+                </form>
+                <div class="text-muted small mt-3">Резюмеңіз жоқ па? <a href="/resumes">Жаңасын жасаңыз</a></div>
+            <% } %>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

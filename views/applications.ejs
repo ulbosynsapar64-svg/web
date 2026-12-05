@@ -1,0 +1,43 @@
+<%- include('partials/header', { title: 'Өтініштер', active: 'applications' }) %>
+
+<h3 class="fw-bold mb-3">📋 Өтініштер және статус басқару</h3>
+
+<ul class="nav nav-pills mb-3 gap-1">
+    <li class="nav-item"><a class="nav-link <%= st === '' ? 'active' : '' %>" href="/applications">Барлығы <span class="badge bg-light text-dark"><%= total %></span></a></li>
+    <% STATUSES.forEach(s => { %>
+        <li class="nav-item"><a class="nav-link <%= st === s ? 'active' : '' %>" href="/applications?status=<%= encodeURIComponent(s) %>"><%= s %> <span class="badge bg-light text-dark"><%= countOf[s] || 0 %></span></a></li>
+    <% }) %>
+</ul>
+
+<% if (applications.length === 0) { %>
+    <div class="card-x p-5 text-center text-muted">
+        <div class="fs-1">📭</div>Өтініштер жоқ. <a href="/vacancies">Вакансияны таңдап</a> өтініш жіберіңіз.
+    </div>
+<% } %>
+
+<% applications.forEach(a => { %>
+    <div class="card-x p-3 mb-3">
+        <div class="row g-3 align-items-center">
+            <div class="col-lg-5">
+                <div class="text-muted small">Өтініш #<%= a.id %> · <%= a.createdAt %></div>
+                <a href="/vacancies/<%= a.vacancyId %>" class="fw-bold fs-5 text-decoration-none"><%= a.vacancyTitle %></a>
+                <div class="text-muted small">🏢 <%= a.companyName %></div>
+            </div>
+            <div class="col-lg-4">
+                <b><%= a.applicantName %></b><div class="text-muted small"><%= a.position %> · <%= a.experienceYears %> жыл</div>
+                <div class="text-muted small"><%= a.applicantEmail %></div>
+            </div>
+            <div class="col-lg-3">
+                <span class="badge bg-<%= STATUS_CLASS[a.status] %> mb-2"><%= a.status %></span>
+                <%- include('partials/status_form', { a: a, back: '/applications' }) %>
+                <form method="POST" action="/applications/<%= a.id %>/delete" class="mt-2" onsubmit="return confirm('Өтінішті өшіру керек пе?')">
+                    <input type="hidden" name="back" value="/applications">
+                    <button class="btn btn-sm btn-outline-danger">🗑️ Өшіру</button>
+                </form>
+            </div>
+        </div>
+        <% if (a.coverLetter) { %><div class="small fst-italic mt-2 border-top pt-2">“<%= a.coverLetter %>”</div><% } %>
+    </div>
+<% }) %>
+
+<%- include('partials/footer') %>

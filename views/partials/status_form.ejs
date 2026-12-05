@@ -1,0 +1,9 @@
+<form method="POST" action="/applications/<%= a.id %>/status" class="d-flex gap-2">
+    <input type="hidden" name="back" value="<%= back %>">
+    <select name="status" class="form-select form-select-sm" style="min-width:130px">
+        <% STATUSES.forEach(s => { %>
+            <option value="<%= s %>" <%= a.status === s ? 'selected' : '' %>><%= s %></option>
+        <% }) %>
+    </select>
+    <button class="btn btn-sm btn-primary">Өзгерту</button>
+</form>

@@ -1,0 +1,46 @@
+<%- include('partials/header', { title: 'Вакансия', active: 'vacancies' }) %>
+
+<div class="mx-auto" style="max-width: 760px;">
+    <div class="card-x p-4">
+        <h3 class="fw-bold mb-4" style="color:#6f42c1"><%= heading %></h3>
+        <% if (companies.length === 0) { %>
+            <div class="alert alert-warning">Алдымен <a href="/companies">компания тіркеңіз</a>.</div>
+        <% } else { %>
+        <form method="POST" action="<%= action %>">
+            <div class="row g-3">
+                <div class="col-md-8"><label class="form-label">Лауазым атауы *</label>
+                    <input name="title" class="form-control" required value="<%= v.title %>" placeholder="Senior Frontend Developer"></div>
+                <div class="col-md-4"><label class="form-label">Санаты</label>
+                    <input name="category" class="form-control" value="<%= v.category || '' %>" placeholder="IT, Маркетинг..."></div>
+                <div class="col-md-4"><label class="form-label">Жалақы (₸) *</label>
+                    <input type="number" name="salary" class="form-control" required min="0" value="<%= v.salary %>" placeholder="500000"></div>
+                <div class="col-md-4"><label class="form-label">Қала</label>
+                    <input name="city" class="form-control" value="<%= v.city || '' %>" placeholder="Астана"></div>
+                <div class="col-md-4"><label class="form-label">Тәжірибе (жыл)</label>
+                    <input type="number" name="experienceRequired" class="form-control" min="0" value="<%= v.experienceRequired %>"></div>
+                <div class="col-md-4"><label class="form-label">Жұмыс түрі</label>
+                    <select name="employmentType" class="form-select">
+                        <% TYPES.forEach(t => { %><option value="<%= t %>" <%= v.employmentType === t ? 'selected' : '' %>><%= TYPE_LABEL[t] %></option><% }) %>
+                    </select></div>
+                <div class="col-md-4"><label class="form-label">Компания *</label>
+                    <select name="companyId" class="form-select" required>
+                        <% companies.forEach(c => { %><option value="<%= c.id %>" <%= String(v.companyId) === String(c.id) ? 'selected' : '' %>><%= c.name %></option><% }) %>
+                    </select></div>
+                <div class="col-md-4"><label class="form-label">Статус</label>
+                    <select name="status" class="form-select">
+                        <option value="open" <%= v.status === 'open' ? 'selected' : '' %>>Ашық</option>
+                        <option value="closed" <%= v.status === 'closed' ? 'selected' : '' %>>Жабық</option>
+                    </select></div>
+                <div class="col-12"><label class="form-label">Сипаттама</label>
+                    <textarea name="description" class="form-control" rows="5" placeholder="Міндеттері мен талаптары..."><%= v.description || '' %></textarea></div>
+            </div>
+            <div class="d-flex gap-2 mt-4">
+                <button class="btn btn-purple px-4">Сақтау</button>
+                <a href="javascript:history.back()" class="btn btn-outline-secondary">Болдырмау</a>
+            </div>
+        </form>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
