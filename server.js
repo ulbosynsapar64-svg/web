@@ -1,11 +1,17 @@
+require('dotenv').config();
 const express = require('express');
+const swaggerUi = require('swagger-ui-express');
 const session = require('express-session');
 const { matchedData, query } = require('express-validator');
 const { run, all, get, mustFind, insertRow, updateRow, deleteRow, VAC, APP } = require('./database');
 const H = require('./helpers');
+const openapi = require('./docs/openapi');
+const { ensureAdmin } = require('./auth-utils');
+const { protectWrites } = require('./middleware/auth');
 const { HttpError, asyncHandler, validate, notFound, errorHandler } = H;
 
 const app = express();
+app.set('trust proxy', 1); // Render/Railway proxy артында дұрыс req.ip алу үшін
 const PORT = process.env.PORT || 3000;
 const form = (req) => matchedData(req, { locations: ['body'] });
 
@@ -47,15 +53,30 @@ app.use(session({
 app.use((req, res, next) => {
     res.locals.user = req.session.user || null;
     const open = ['/login', '/register', '/logout'];
-    if (req.session.user || req.path.startsWith('/api/') || open.includes(req.path)) return next();
+    // REST API (JWT), Swagger және health — сессиясыз ашық; қорғау JWT middleware-інде
+    const apiPrefixes = ['/api/', '/auth/', '/api-docs'];
+    if (req.session.user || apiPrefixes.some((p) => req.path.startsWith(p)) || open.includes(req.path)) return next();
     res.redirect('/login');
 });
 app.use(require('./routes/auth'));
+
+// ---------- Swagger / OpenAPI құжаттамасы ----------
+app.get('/api-docs.json', (req, res) => res.json(openapi));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openapi, {
+    customSiteTitle: 'JobSpace API құжаттамасы',
+    swaggerOptions: { persistAuthorization: true },
+}));
+
+// ---------- JWT аутентификациясы: /auth/* (ескі /api/* атаулары үйлесімділік үшін сақталды) ----------
+const authApi = require('./routes/auth-api');
+app.use('/auth', authApi);
+app.use('/api', authApi);
 app.use('/api', require('./routes/api-auth'));
 
 // ---------- REST API (JSON/XML) ----------
-app.use('/api/v1/lab7', require('./routes/lab7'));
+app.use('/api/v1/lab7', protectWrites, require('./routes/lab7')); // жазу тек admin
 app.use('/api/v1/lab8', require('./routes/lab8'));
+app.use('/api/v1', require('./routes/external'));
 app.use('/api/v1', require('./routes/api'));
 
 // ---------- Көмекшілер ----------
@@ -203,4 +224,10 @@ app.post('/applications/:id/delete', asyncHandler(async (req, res) => {
 app.use(notFound);
 app.use(errorHandler);
 
-app.listen(PORT, () => console.log(`Сервер жұмыс істеуде: http://localhost:${PORT}`));
+module.exports = app;
+
+if (require.main === module) {
+    ensureAdmin()
+        .catch((e) => console.error('Admin аккаунтын дайындау қатесі:', e.message))
+        .finally(() => app.listen(PORT, () => console.log(`Сервер жұмыс істеуде: http://localhost:${PORT}  |  Swagger: /api-docs`)));
+}

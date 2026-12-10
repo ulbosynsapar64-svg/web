@@ -121,7 +121,8 @@ function errorHandler(err, req, res, next) {
             message = 'Байланысты жазба табылмады немесе мән шектеуден тыс';
         }
     }
-    if (status >= 500) {
+    // Күтпеген қателердің ішкі мәліметін жасырамыз; әдейі қойылған HttpError (502/503/504 және т.б.) хабарламасы сақталады
+    if (status >= 500 && !(err instanceof HttpError)) {
         console.error(err);
         message = 'Ішкі сервер қатесі';
         details = undefined;
@@ -130,7 +131,7 @@ function errorHandler(err, req, res, next) {
     const payload = { status, error: http.STATUS_CODES[status] || 'Error', message };
     if (details) payload.details = details;
 
-    if (req.originalUrl.startsWith('/api')) return send(req, res, status, payload, { root: 'error', item: 'error' });
+    if (/^\/(api|auth)(\/|\?|$|-)/.test(req.originalUrl)) return send(req, res, status, payload, { root: 'error', item: 'error' });
     res.status(status).render('error', { status, message, details: details || [] });
 }
 

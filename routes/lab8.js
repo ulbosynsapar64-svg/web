@@ -3,7 +3,7 @@ const { matchedData } = require('express-validator');
 const { get, run, insertRow } = require('../database');
 const H = require('../helpers');
 const { HttpError, asyncHandler, validate } = H;
-const requireJwt = require('./api-auth').requireJwt;
+const requireJwt = require('../middleware/auth').authenticate;
 
 const router = express.Router();
 
